@@ -1,0 +1,32 @@
+import { getUnixTime, startOfDay, endOfDay } from "date-fns";
+import { createClient } from "@libsql/client";
+import "dotenv/config";
+
+import type { DietEntry, DietEntryStorage } from "./diet_entry";
+
+export const db = createClient({
+    url: process.env.TURSO_DATABASE_URL!,
+    authToken: process.env.TURSO_AUTH_TOKEN,
+});
+
+export const DietEntryStorageTurso: DietEntryStorage = {
+    async getDietEntries() {
+        const today = new Date();
+        const begin = getUnixTime(startOfDay(today));
+        const end = getUnixTime(endOfDay(today));
+
+        const result = await db
+            .execute({ sql: "SELECT * FROM diet_entry WHERE timestamp BETWEEN ? AND ?;", args: [begin, end] });
+        return result.rows as unknown as DietEntry[];
+    },
+    async createDietEntry({ name, calories, meal }) {
+        await db
+            .execute({
+                sql: "INSERT INTO diet_entry (name,calories,meal,timestamp) VALUES (?,?,?,?);",
+                args: [name, calories, meal || null, getUnixTime(new Date())]
+            });
+    },
+    async deleteDietEntry({ id }) {
+        await db.execute({ sql: "DELETE FROM diet_entry WHERE id = ?;", args: [id] });
+    },
+};

@@ -1,0 +1,321 @@
+---
+export const prerender = false;
+import { DietEntryStorageTurso } from "../persistence/diet_entry.turso";
+
+const calories_target = 1659;
+const diet_entries = await DietEntryStorageTurso.getDietEntries();
+
+const calories_consumed: number = diet_entries.reduce(
+	(total: number, { calories }: { calories: number }) => total + calories,
+	0,
+);
+const grouped_entries = Object.groupBy(
+	diet_entries,
+	(entry: any) => entry.meal ?? "Other",
+);
+const percent_eaten: number = Math.round(
+	(calories_consumed / calories_target) * 100,
+);
+---
+
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+		<meta name="viewport" content="width=device-width" />
+		<meta name="generator" content={Astro.generator} />
+		<title>ME App</title>
+	</head>
+	<body>
+		<div class="wrapper">
+			<!-- Title -->
+			<h1>ME App</h1>
+
+			<!-- Progress Bar -->
+			<div class="progress-outer">
+				<div class="progress-inner" style={`width: ${percent_eaten}%`}>
+					{percent_eaten}%
+				</div>
+			</div>
+
+			<!-- Day Totals -->
+			<div class="row">
+				<span>Target:</span>
+				<span>{Math.round(calories_target)}</span>
+			</div>
+			<div class="row">
+				<span>Consumed:</span>
+				<span>{Math.round(calories_consumed)}</span>
+			</div>
+			<div class="row">
+				<span>Remaining:</span>
+				<span>{Math.round(calories_target - calories_consumed)}</span>
+			</div>
+
+			<!-- Meal Breakdowns -->
+			<div class="meal-breakdown">
+				{
+					Object.entries(grouped_entries).map(([name, items]) => (
+						<>
+							<h3 class="meal-name">
+								{name} -{" "}
+								{items?.reduce((t, i) => t + i.calories, 0)}{" "}
+								calories
+							</h3>
+							<hr class="meal-separator" />
+							{items?.map((item) => (
+								<div>
+									<div class="row-wide">
+										<span style="flex-grow: 1;">
+											{item.name}
+										</span>
+										<span>{item.calories}</span>
+										<button
+											class="delete"
+											data-id={item.id}
+										>
+											{/* Trash Can icon */}
+											<svg
+												xmlns="http://www.w3.org/2000/svg"
+												width="15"
+												height="15"
+												viewBox="0 0 24 24"
+											>
+												<path
+													fill="none"
+													stroke="currentColor"
+													stroke-linecap="round"
+													stroke-linejoin="round"
+													stroke-width="2"
+													d="M4 7h16m-10 4v6m4-6v6M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2l1-12M9 7V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v3"
+												/>
+											</svg>
+										</button>
+									</div>
+								</div>
+							))}
+						</>
+					))
+				}
+			</div>
+
+			<!-- New Item Entry -->
+			<form class="new-item-entry">
+				<input
+					type="text"
+					name="meal"
+					style="width: 60%;"
+					class="trailhead input-element"
+					placeholder="Category"
+				/>
+				<input
+					required
+					type="number"
+					name="calories"
+					style="width: 38%;"
+					class="trailhead input-element"
+					placeholder="Calories"
+				/>
+				<input
+					required
+					type="text"
+					name="name"
+					style="width: 100%;"
+					class="trailhead input-element"
+					placeholder="Name"
+				/>
+				<button class="trailhead add-button">Add Food</button>
+			</form>
+		</div>
+	</body>
+</html>
+
+<script>
+	import { actions } from "astro:actions";
+
+	const reload = () => window.location.reload();
+	const getFormValue = (name: string) =>
+		(document.querySelector(`[name='${name}']`) as HTMLInputElement).value;
+
+	const button = document.querySelector(".add-button");
+	button?.addEventListener("click", async (e) => {
+		e.preventDefault();
+		await actions.postNewDietEntry({
+			meal: getFormValue("meal"),
+			calories: parseFloat(getFormValue("calories")),
+			name: getFormValue("name"),
+		});
+		(document.querySelector(".new-item-entry") as HTMLFormElement).reset();
+		reload();
+	});
+
+	document.querySelectorAll(".delete").forEach((del) => {
+		if (del instanceof HTMLElement) {
+			del.addEventListener("click", async () => {
+				actions
+					.deleteDietEntry({ id: parseInt(del.dataset.id ?? "") })
+					.then(reload);
+			});
+		}
+	});
+</script>
+
+<style>
+	@font-face {
+		font-family: "Trailbum";
+		src: url("/VSTrailbum.woff") format("woff");
+		font-weight: normal;
+		font-style: normal;
+		font-display: swap;
+	}
+
+	@font-face {
+		font-family: "Trailhead";
+		src: url("/VSTrailhead.woff") format("woff");
+		font-weight: normal;
+		font-style: normal;
+		font-display: swap;
+	}
+
+	*,
+	*::before,
+	*::after {
+		box-sizing: border-box;
+		margin: 0;
+		padding: 0;
+	}
+
+	html {
+		--accent-color: #537f5a;
+		--background-color: #d9d9d9;
+		--border-radius: 10px;
+
+		background-color: var(--accent-color);
+	}
+
+	body {
+		display: flex;
+		justify-content: center;
+	}
+
+	h1 {
+		font-family: "Trailbum";
+		line-height: 100%;
+		font-size: 40px;
+		padding-top: 10px;
+	}
+
+	.progress-outer {
+		width: 150px;
+		height: 20px;
+		background-color: #252525;
+		color: var(--background-color);
+		border-radius: var(--border-radius);
+		margin-bottom: 5px;
+	}
+
+	.progress-inner {
+		background-color: var(--accent-color);
+		height: 20px;
+
+		border-top-left-radius: 10px;
+		border-bottom-left-radius: 10px;
+		font-family: "Trailhead";
+
+		display: flex;
+		align-items: center;
+		padding-left: 8px;
+
+		max-width: 100%;
+	}
+
+	.row {
+		width: 150px;
+		display: flex;
+		justify-content: space-between;
+		font-family: "Trailhead";
+	}
+
+	.row-wide {
+		width: 300px;
+		display: flex;
+		justify-content: space-between;
+		font-family: "Trailhead";
+		line-height: 1.4;
+	}
+
+	.meal-breakdown {
+		flex-grow: 1;
+	}
+
+	.meal-name {
+		width: 300px;
+		padding-top: 20px;
+		font-family: "Trailhead";
+	}
+
+	.meal-separator {
+		width: 300px;
+		height: 3px;
+		background-color: var(--accent-color);
+		border-width: 0;
+	}
+
+	.new-item-entry {
+		width: 300px;
+		padding-bottom: 20px;
+	}
+
+	.trailhead {
+		font-family: "Trailhead";
+	}
+
+	.input-element {
+		background-color: var(--background-color);
+		border-radius: var(--border-radius);
+		border: 3px solid #252525;
+		padding-left: 6px;
+
+		height: 30px;
+		margin-bottom: 5px;
+		font-size: 14px;
+	}
+
+	.add-button {
+		width: 300px;
+		height: 35px;
+
+		border-radius: var(--border-radius);
+		border-width: 0;
+
+		background-color: var(--accent-color);
+		color: var(--background-color);
+		font-size: 16px;
+	}
+
+	.delete {
+		margin-left: 3px;
+
+		background-color: var(--background-color);
+		cursor: pointer;
+		border: 0;
+	}
+
+	.wrapper {
+		--box-margin: 25px;
+
+		box-sizing: border-box;
+		background-color: var(--background-color);
+		width: calc(100vw - 2 * var(--box-margin));
+		max-width: 500px;
+		height: calc(100dvh - 2 * var(--box-margin));
+		border-radius: var(--border-radius);
+
+		margin: var(--box-margin);
+		padding: 10px;
+
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+	}
+</style>

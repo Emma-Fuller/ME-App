@@ -1,0 +1,22 @@
+{
+  "name": "me-app",
+  "type": "module",
+  "version": "0.0.1",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "astro": "astro"
+  },
+  "dependencies": {
+    "@astrojs/node": "^9.5.0",
+    "@libsql/client": "^0.15.15",
+    "astro": "^5.15.2",
+    "better-sqlite3": "^12.4.1",
+    "date-fns": "^4.1.0",
+    "dotenv": "^17.2.3"
+  },
+  "devDependencies": {
+    "@types/better-sqlite3": "^7.6.13"
+  }
+}
