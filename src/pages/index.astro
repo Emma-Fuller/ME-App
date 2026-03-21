@@ -3,7 +3,8 @@ import { getDietEntryStorage } from "../persistence/diet_entry";
 
 export const prerender = false;
 
-const calories_target = 1659;
+const calories_target_min = 1700;
+const calories_target_max = 2500;
 const diet_entries = await getDietEntryStorage().getDietEntries();
 
 const calories_consumed: number = diet_entries.reduce(
@@ -14,9 +15,19 @@ const grouped_entries = Object.groupBy(
 	diet_entries,
 	(entry: any) => entry.meal ?? "Other",
 );
-const percent_eaten: number = Math.round(
-	(calories_consumed / calories_target) * 100,
+const percent_eaten_max: number = Math.round(
+	(calories_consumed / calories_target_max) * 100,
 );
+const percent_eaten_min: number = Math.round(
+	(calories_consumed / calories_target_min) * 100,
+);
+
+const max_remaining = Math.max(0, calories_target_max - calories_consumed);
+const min_remaining = Math.max(0, calories_target_min - calories_consumed);
+const calories_remaining =
+	!max_remaining && !min_remaining
+		? `${calories_consumed - calories_target_max} over`
+		: `${min_remaining}-${max_remaining}`;
 ---
 
 <html lang="en">
@@ -32,25 +43,34 @@ const percent_eaten: number = Math.round(
 			<!-- Title -->
 			<h1>ME App</h1>
 
-			<!-- Progress Bar -->
+			<!-- Progress Bar (Max) -->
 			<div class="progress-outer">
-				<div class="progress-inner" style={`width: ${percent_eaten}%`}>
-					{percent_eaten}%
+				<div class="progress-inner" style={`width: ${percent_eaten_max}%`}>
+				</div>
+			</div>
+
+			<!-- Progress Bar (Min) -->
+			<div class="progress-outer">
+				<div class="progress-inner" style={`width: ${percent_eaten_min}%`}>
 				</div>
 			</div>
 
 			<!-- Day Totals -->
 			<div class="row">
-				<span>Target:</span>
-				<span>{Math.round(calories_target)}</span>
-			</div>
-			<div class="row">
 				<span>Consumed:</span>
 				<span>{Math.round(calories_consumed)}</span>
 			</div>
 			<div class="row">
+				<span>Target:</span>
+				<span
+					>{Math.round(calories_target_min)}-{
+						Math.round(calories_target_max)
+					}</span
+				>
+			</div>
+			<div class="row">
 				<span>Remaining:</span>
-				<span>{Math.round(calories_target - calories_consumed)}</span>
+				<span>{calories_remaining}</span>
 			</div>
 
 			<!-- Meal Breakdowns -->
@@ -222,8 +242,6 @@ const percent_eaten: number = Math.round(
 		background-color: var(--accent-color);
 		height: 20px;
 
-		border-top-left-radius: 10px;
-		border-bottom-left-radius: 10px;
 		font-family: "Trailhead";
 
 		display: flex;
@@ -231,6 +249,8 @@ const percent_eaten: number = Math.round(
 		padding-left: 8px;
 
 		max-width: 100%;
+
+		clip-path: inset(0 0 0 0 round 10px);
 	}
 
 	.row {
