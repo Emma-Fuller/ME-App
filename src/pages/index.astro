@@ -102,27 +102,27 @@ const percent_eaten: number = Math.round(
 
 			<!-- New Item Entry -->
 			<form class="new-item-entry">
-				<input
-					type="text"
-					name="meal"
-					style="width: 60%;"
-					class="trailhead input-element"
-					placeholder="Category"
-				/>
-				<input
-					required
-					type="number"
-					name="calories"
-					style="width: 38%;"
-					class="trailhead input-element"
-					placeholder="Calories"
-				/>
+				<div class="top-row">
+					<input
+						type="text"
+						name="meal"
+						class="trailhead input-element category"
+						placeholder="Category"
+					/>
+					<input
+						required
+						type="number"
+						name="calories"
+						class="trailhead input-element calories"
+						placeholder="Calories"
+					/>
+				</div>
 				<input
 					required
 					type="text"
 					name="name"
 					style="width: 100%;"
-					class="trailhead input-element"
+					class="trailhead input-element food-name"
 					placeholder="Name"
 				/>
 				<button class="trailhead add-button">Add Food</button>
@@ -146,7 +146,8 @@ const percent_eaten: number = Math.round(
 			calories: parseFloat(getFormValue("calories")),
 			name: getFormValue("name"),
 		});
-		(document.querySelector(".new-item-entry") as HTMLFormElement).reset();
+		(document.querySelector(".calories") as HTMLFormElement).value = null;
+		(document.querySelector(".food-name") as HTMLFormElement).value = null;
 		reload();
 	});
 
@@ -280,6 +281,8 @@ const percent_eaten: number = Math.round(
 		height: 30px;
 		margin-bottom: 5px;
 		font-size: 14px;
+
+		box-sizing: border-box;
 	}
 
 	.add-button {
@@ -318,5 +321,19 @@ const percent_eaten: number = Math.round(
 		display: flex;
 		flex-direction: column;
 		align-items: center;
+	}
+
+	.top-row {
+		display: flex;
+		flex-direction: row;
+		width: 300px;
+	}
+
+	.category {
+		width: 33%;
+	}
+
+	.calories {
+		width: 67%;
 	}
 </style>
