@@ -141,10 +141,12 @@ const percent_eaten: number = Math.round(
 	const button = document.querySelector(".add-button");
 	button?.addEventListener("click", async (e) => {
 		e.preventDefault();
+		if (getFormValue("name").trim().length === 0) return;
+
 		await actions.postNewDietEntry({
-			meal: getFormValue("meal"),
-			calories: parseFloat(getFormValue("calories")),
-			name: getFormValue("name"),
+			meal: getFormValue("meal").trim(),
+			calories: parseFloat(getFormValue("calories").trim()),
+			name: getFormValue("name").trim(),
 		});
 		(document.querySelector(".calories") as HTMLFormElement).value = null;
 		(document.querySelector(".food-name") as HTMLFormElement).value = null;
