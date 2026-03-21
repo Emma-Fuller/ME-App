@@ -1,9 +1,10 @@
 ---
+import { getDietEntryStorage } from "../persistence/diet_entry";
+
 export const prerender = false;
-import { DietEntryStorageTurso } from "../persistence/diet_entry.turso";
 
 const calories_target = 1659;
-const diet_entries = await DietEntryStorageTurso.getDietEntries();
+const diet_entries = await getDietEntryStorage().getDietEntries();
 
 const calories_consumed: number = diet_entries.reduce(
 	(total: number, { calories }: { calories: number }) => total + calories,
