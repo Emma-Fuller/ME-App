@@ -4,6 +4,8 @@
   "version": "0.0.1",
   "scripts": {
     "dev": "astro dev",
+    "dev:turso": "DEV=false astro dev",
+    "dev:local": "DEV=true astro dev",
     "build": "astro build",
     "preview": "astro preview",
     "astro": "astro"

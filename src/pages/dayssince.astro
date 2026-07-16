@@ -42,9 +42,9 @@ const days_since_data = (
         <h1>Items</h1>
         {
             days_since_data.map((item) => (
-                <pre>{JSON.stringify(item, null, 2)}</pre>
-                <li>
-                    <span>{item.label}</span>
+                // <pre>{JSON.stringify(item, null, 2)}</pre>
+                <div class="row">
+                    <span style="display: inline-block; width: 150px;">{item.label}</span>
                     <span>
                         {Array.from({ length: 10 }, (_, index) => {
                             let color_class = 'green';
@@ -57,9 +57,8 @@ const days_since_data = (
                             }} />
                         })}
                     </span>
-                    <span>{item.calendarDaysAgo} days ago</span>
-                    <button class="didit" data-id={item.id}>Did it!!!</button>
-                </li>
+                    <button class="didit" data-id={item.id}>Did it!</button>
+                </div>
             ))
         }
     </body>
@@ -93,14 +92,6 @@ const days_since_data = (
         flex-direction: column;
     }
 
-    li {
-        display: flex;
-        width: 50%;
-        align-items: center;
-        justify-content: space-between;
-        flex-direction: row;
-    }
-
     .record-box {
         box-sizing: border-box;
         display: inline-block;
@@ -119,5 +110,36 @@ const days_since_data = (
     }
     .dim {
         filter: brightness(40%);
+    }
+
+    .didit {
+        border: none;
+        background-image: none;
+        outline: none;
+
+        /* Flat layout & spacing */
+        display: inline-block;
+        background-color: #000000; /* Solid flat color */
+        color: #ffffff;
+        
+        /* Typography */
+        font-family: sans-serif;
+        font-size: 16px;
+        font-weight: 600;
+        text-align: center;
+        text-decoration: none;
+        margin: 10px;
+        padding: 10px;
+
+        /* Interaction cues */
+        cursor: pointer;
+        border-radius: 4px; /* Subtle roundness, or 0px for sharp edges */
+        transition: background-color 0.2s ease; /* Smooth visual feedback */
+    }
+
+    .row {
+        display: flex;
+        align-items: center;
+        justify-content: center;
     }
 </style>
