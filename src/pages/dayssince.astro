@@ -1,0 +1,123 @@
+---
+export const prerender = false;
+
+import { createClient } from "@libsql/client";
+import { differenceInCalendarDays } from "date-fns";
+import "dotenv/config";
+
+export const db = createClient({
+    url: process.env.TURSO_DATABASE_URL!,
+    authToken: process.env.TURSO_AUTH_TOKEN,
+});
+
+const days_since_data = (
+    await db.execute({ sql: "SELECT * FROM days_since_tracker;" })
+).rows.map((row) => {
+    const rowData = row as unknown as {
+        id: number;
+        label: string;
+        lastDone: number;
+        daysSafe: number;
+        daysWarn: number;
+    };
+
+    const nowDate = Date.now();
+    const lastDate = new Date(1000 * rowData.lastDone);
+    return {
+        ...rowData,
+        calendarDaysAgo: differenceInCalendarDays(nowDate, lastDate)
+    };
+});
+---
+
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+        <meta name="viewport" content="width=device-width" />
+        <meta name="generator" content={Astro.generator} />
+        <title>Days Since</title>
+    </head>
+    <body>
+        <h1>Items</h1>
+        {
+            days_since_data.map((item) => (
+                <pre>{JSON.stringify(item, null, 2)}</pre>
+                <li>
+                    <span>{item.label}</span>
+                    <span>
+                        {Array.from({ length: 10 }, (_, index) => {
+                            let color_class = 'green';
+                            if (index >= item.daysSafe) color_class = 'orange';
+                            if (index >= item.daysWarn) color_class = 'red';
+                            return <div class:list={{ 
+                                'record-box': true,
+                                [color_class]: true,
+                                'dim': index >= item.calendarDaysAgo,
+                            }} />
+                        })}
+                    </span>
+                    <span>{item.calendarDaysAgo} days ago</span>
+                    <button class="didit" data-id={item.id}>Did it!!!</button>
+                </li>
+            ))
+        }
+    </body>
+</html>
+
+<script>
+	import { actions } from "astro:actions";
+
+	const reload = () => window.location.reload();
+
+	document.querySelectorAll(".didit").forEach((didit) => {
+		if (didit instanceof HTMLElement) {
+			didit.addEventListener("click", async () => {
+				console.log(`Did task ${didit.dataset.id}`);
+                await actions.didDaysSinceTracker(parseInt(didit.dataset.id ?? ""));
+                reload();
+			});
+		}
+	});
+</script>
+
+<style>
+    html,
+    body {
+        display: flex;
+        width: 100%;
+        height: 100%;
+        background-color: #6d537f;
+        align-items: center;
+        justify-content: center;
+        flex-direction: column;
+    }
+
+    li {
+        display: flex;
+        width: 50%;
+        align-items: center;
+        justify-content: space-between;
+        flex-direction: row;
+    }
+
+    .record-box {
+        box-sizing: border-box;
+        display: inline-block;
+        width: 15px;
+        height: 25px;
+        margin: 2px;
+    }
+    .red {
+        background-color: red;
+    }
+    .orange {
+        background-color: orange;
+    }
+    .green {
+        background-color: green;
+    }
+    .dim {
+        filter: brightness(40%);
+    }
+</style>
