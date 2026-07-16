@@ -1,22 +1,19 @@
-# fly.toml app configuration file generated for me-app-wild-water-3439 on 2025-11-04T14:20:04-07:00
+# fly.toml app configuration file generated for me-app-s1s-uq on 2026-07-16T04:04:40Z
 #
 # See https://fly.io/docs/reference/configuration/ for information about how to use this file.
 #
 
-app = 'me-app-wild-water-3439'
-primary_region = 'dfw'
+app = 'me-app-s1s-uq'
+primary_region = 'ams'
 
 [build]
 
 [[mounts]]
   source = 'data'
   destination = '/data'
-  auto_extend_size_threshold = 80
-  auto_extend_size_increment = '1GB'
-  auto_extend_size_limit = '10GB'
 
 [http_service]
-  internal_port = 4321
+  internal_port = 8080
   force_https = true
   auto_stop_machines = 'stop'
   auto_start_machines = true
@@ -27,3 +24,4 @@ primary_region = 'dfw'
   memory = '1gb'
   cpu_kind = 'shared'
   cpus = 1
+  memory_mb = 256
