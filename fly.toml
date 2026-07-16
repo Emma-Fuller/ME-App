@@ -1,4 +1,4 @@
-# fly.toml app configuration file generated for me-app-s1s-uq on 2026-07-16T04:04:40Z
+# fly.toml app configuration file generated for me-app-s1s-uq on 2026-07-16T04:13:25Z
 #
 # See https://fly.io/docs/reference/configuration/ for information about how to use this file.
 #
@@ -13,7 +13,7 @@ primary_region = 'ams'
   destination = '/data'
 
 [http_service]
-  internal_port = 8080
+  internal_port = 4321
   force_https = true
   auto_stop_machines = 'stop'
   auto_start_machines = true
