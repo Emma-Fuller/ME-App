@@ -45,13 +45,19 @@ const calories_remaining =
 
 			<!-- Progress Bar (Max) -->
 			<div class="progress-outer">
-				<div class="progress-inner" style={`width: ${percent_eaten_max}%`}>
+				<div
+					class="progress-inner"
+					style={`width: ${percent_eaten_max}%`}
+				>
 				</div>
 			</div>
 
 			<!-- Progress Bar (Min) -->
 			<div class="progress-outer">
-				<div class="progress-inner" style={`width: ${percent_eaten_min}%`}>
+				<div
+					class="progress-inner"
+					style={`width: ${percent_eaten_min}%`}
+				>
 				</div>
 			</div>
 
@@ -131,7 +137,7 @@ const calories_remaining =
 					/>
 					<input
 						required
-						type="number"
+						type="text"
 						name="calories"
 						class="trailhead input-element calories"
 						placeholder="Calories"
@@ -153,6 +159,7 @@ const calories_remaining =
 
 <script>
 	import { actions } from "astro:actions";
+	import { evaluate } from "mathjs";
 
 	const reload = () => window.location.reload();
 	const getFormValue = (name: string) =>
@@ -163,10 +170,12 @@ const calories_remaining =
 		e.preventDefault();
 		if (getFormValue("name").trim().length === 0) return;
 
+		const calories_raw = getFormValue("calories");
+		const calories_mathed = evaluate(calories_raw);
 		await actions.postNewDietEntry({
 			meal: getFormValue("meal").trim(),
-			calories: parseFloat(getFormValue("calories").trim()),
 			name: getFormValue("name").trim(),
+			calories: calories_mathed,
 		});
 		(document.querySelector(".calories") as HTMLFormElement).value = null;
 		(document.querySelector(".food-name") as HTMLFormElement).value = null;

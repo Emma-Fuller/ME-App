@@ -17,7 +17,8 @@
     "astro": "^5.15.2",
     "better-sqlite3": "^12.4.1",
     "date-fns": "^4.1.0",
-    "dotenv": "^17.2.3"
+    "dotenv": "^17.2.3",
+    "mathjs": "^15.2.0"
   },
   "devDependencies": {
     "@flydotio/dockerfile": "^0.7.10",
