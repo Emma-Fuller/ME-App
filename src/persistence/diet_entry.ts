@@ -13,7 +13,7 @@ export type CreateDietEntry = Omit<DietEntry, "id" | "timestamp">;
 export type DeleteDietEntry = Pick<DietEntry, "id">;
 
 export interface DietEntryStorage {
-    getDietEntries: () => Promise<DietEntry[]>;
+    getDietEntries: (dateOffset: number) => Promise<DietEntry[]>;
     deleteDietEntry: (payload: DeleteDietEntry) => Promise<void>;
     createDietEntry: (payload: CreateDietEntry) => Promise<void>;
 }

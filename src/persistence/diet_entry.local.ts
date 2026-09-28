@@ -1,15 +1,16 @@
 import type { DietEntry, DietEntryStorage } from "./diet_entry";
-import { getUnixTime, startOfDay, endOfDay } from "date-fns";
+import { getUnixTime, startOfDay, endOfDay, addDays } from "date-fns";
 import { tz } from "@date-fns/tz";
 
 import Database from "better-sqlite3";
 const db = new Database("me-app.db");
 
 export const DietEntryStorageLocal: DietEntryStorage = {
-    async getDietEntries() {
+    async getDietEntries(dateOffset) {
         const today = new Date();
-        const begin = getUnixTime(startOfDay(today, { in: tz("America/Denver") }));
-        const end = getUnixTime(endOfDay(today, { in: tz("America/Denver") }));
+        const targetDate = addDays(today, dateOffset);
+        const begin = getUnixTime(startOfDay(targetDate, { in: tz("America/Denver") }));
+        const end = getUnixTime(endOfDay(targetDate, { in: tz("America/Denver") }));
 
         return db
             .prepare("SELECT * FROM diet_entry WHERE timestamp BETWEEN @begin AND @end;")

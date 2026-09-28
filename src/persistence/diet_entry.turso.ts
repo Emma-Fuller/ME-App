@@ -1,4 +1,4 @@
-import { getUnixTime, startOfDay, endOfDay } from "date-fns";
+import { getUnixTime, startOfDay, endOfDay, addDays } from "date-fns";
 import { createClient } from "@libsql/client";
 import { tz } from "@date-fns/tz";
 import "dotenv/config";
@@ -11,10 +11,11 @@ export const db = createClient({
 });
 
 export const DietEntryStorageTurso: DietEntryStorage = {
-    async getDietEntries() {
+    async getDietEntries(dateOffset) {
         const today = new Date();
-        const begin = getUnixTime(startOfDay(today, { in: tz("America/Denver") }));
-        const end = getUnixTime(endOfDay(today, { in: tz("America/Denver") }));
+        const targetDate = addDays(today, dateOffset);
+        const begin = getUnixTime(startOfDay(targetDate, { in: tz("America/Denver") }));
+        const end = getUnixTime(endOfDay(targetDate, { in: tz("America/Denver") }));
 
         const result = await db
             .execute({ sql: "SELECT * FROM diet_entry WHERE timestamp BETWEEN ? AND ?;", args: [begin, end] });

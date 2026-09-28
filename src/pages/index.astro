@@ -3,9 +3,11 @@ import { getDietEntryStorage } from "../persistence/diet_entry";
 
 export const prerender = false;
 
+const dateOffset = parseInt(Astro.url.searchParams.get('dateOffset') || "0");
+
 const calories_target_min = 1700;
 const calories_target_max = 2500;
-const diet_entries = await getDietEntryStorage().getDietEntries();
+const diet_entries = await getDietEntryStorage().getDietEntries(dateOffset);
 
 const calories_consumed: number = diet_entries.reduce(
 	(total: number, { calories }: { calories: number }) => total + calories,
@@ -28,6 +30,13 @@ const calories_remaining =
 	!max_remaining && !min_remaining
 		? `${calories_consumed - calories_target_max} over`
 		: `${min_remaining}-${max_remaining}`;
+
+const prevUrl = new URL(Astro.url);
+prevUrl.searchParams.set('dateOffset', `${dateOffset - 1}`); 
+const prevUrlString = prevUrl.toString();
+const nextUrl = new URL(Astro.url);
+nextUrl.searchParams.set('dateOffset', `${dateOffset + 1}`); 
+const nextUrlString = prevUrl.toString();
 ---
 
 <html lang="en">
@@ -41,7 +50,11 @@ const calories_remaining =
 	<body>
 		<div class="wrapper">
 			<!-- Title -->
+			 <div style="display: flex; flex-direction: row; align-items: center;">
+			<a href={prevUrlString}><button class="round-button">◀</button></a>
 			<h1>ME App</h1>
+			<a href={nextUrlString}><button class="round-button">▶</button></a>
+			</div>
 
 			<!-- Progress Bar (Max) -->
 			<div class="progress-outer">
@@ -362,6 +375,17 @@ const calories_remaining =
 
 	.category {
 		width: 33%;
+	}
+
+	.round-button {
+		margin: 5px;
+		width: 25px;
+		height: 25px;
+		appearance: none;
+		border: none;
+		background-color: #537f5a;
+		color: #d9d9d9;
+		border-radius: 100%;
 	}
 
 	.calories {
