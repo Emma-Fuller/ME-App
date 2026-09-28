@@ -30,13 +30,6 @@ const calories_remaining =
 	!max_remaining && !min_remaining
 		? `${calories_consumed - calories_target_max} over`
 		: `${min_remaining}-${max_remaining}`;
-
-const prevUrl = new URL(Astro.url);
-prevUrl.searchParams.set('dateOffset', `${dateOffset - 1}`); 
-const prevUrlString = prevUrl.toString();
-const nextUrl = new URL(Astro.url);
-nextUrl.searchParams.set('dateOffset', `${dateOffset + 1}`); 
-const nextUrlString = prevUrl.toString();
 ---
 
 <html lang="en">
@@ -51,9 +44,9 @@ const nextUrlString = prevUrl.toString();
 		<div class="wrapper">
 			<!-- Title -->
 			 <div style="display: flex; flex-direction: row; align-items: center;">
-			<a href={prevUrlString}><button class="round-button">◀</button></a>
+			<a href=`/?dateOffset=${dateOffset - 1}`><button class="round-button">◀</button></a>
 			<h1>ME App</h1>
-			<a href={nextUrlString}><button class="round-button">▶</button></a>
+			<a href=`/?dateOffset=${dateOffset + 1}`><button class="round-button">▶</button></a>
 			</div>
 
 			<!-- Progress Bar (Max) -->
