@@ -5,8 +5,8 @@ export const prerender = false;
 
 const dateOffset = parseInt(Astro.url.searchParams.get('dateOffset') || "0");
 
-const calories_target_min = 2500;
-const calories_target_max = 3000;
+const calories_target_min = 2000;
+const calories_target_max = 2500;
 const diet_entries = await getDietEntryStorage().getDietEntries(dateOffset);
 
 const calories_consumed: number = diet_entries.reduce(
